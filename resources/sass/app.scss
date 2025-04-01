@@ -30,7 +30,8 @@ body {
         }
 
         .list.active {
-            background-color: #007bff !important; /* Màu nền cho dòng đang chọn */
+            transition: background-color 0.3s ease;
+            background-color: #007bff; /* Màu nền cho dòng đang chọn */
         }
         
     }
@@ -38,6 +39,13 @@ body {
     .sidebar.collapsed {
         width: 0%;
         /* Chiều rộng khi thu gọn */
+    }
+    .sidebar .list.active {
+        transition: background-color 0.3s ease;
+    }
+    
+    .sidebar.collapsed .list.active {
+        background-color: transparent !important;
     }
 
     /* Ẩn nội dung (ngoại trừ nút toggle) khi sidebar thu gọn */
