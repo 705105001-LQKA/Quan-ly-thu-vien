@@ -77,6 +77,10 @@ body {
 
 }
 
+.f-size-15px {
+    font-size: 15px;
+}
+
 .h-56px {
     height: 56px;
 }
@@ -154,6 +158,20 @@ bg-blue {
             background-color: transparent;
             color: black;
             border-color: #007bff; 
+        }
+
+        .kho-sach {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: space-around;
+        }
+
+        .form-check {
+            
+            .form-check-label {
+                background-color: #ccffe9;
+                cursor: pointer;
+            }
         }
     }
 }

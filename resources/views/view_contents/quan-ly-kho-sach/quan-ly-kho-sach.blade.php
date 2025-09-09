@@ -6,7 +6,7 @@
             <div class="container form-container">
                 <h4 class="mb-4 mt-4 text-center">Quản lý kho sách</h4>
 
-                <form id="bookForm" action="{{ route('sach.store') }}" method="POST">
+                <form id="bookForm" action="{{ route('sach.store') }}" method="POST" enctype="multipart/form-data">
                     @csrf
                     <input type="hidden" id="bookId" name="book_id">
                     <div class="mb-4 p-3 table-container">
@@ -17,6 +17,13 @@
                         <div class="mb-3 d-flex justify-content-evenly">
                             <label for="tenSach" class="form-label w-15 text-start">Tên sách:</label>
                             <input type="text" class="form-control w-15" id="tenSach" name="ten_sach">
+                        </div>
+                        <div class="mb-3 d-flex justify-content-evenly">
+                            <label for="anh" class="form-label w-15 text-start">Ảnh:</label>
+                            <input type="file" class="form-control w-15" id="anh" name="anh">
+                        </div>
+                        <div class="mb-3 d-flex justify-content-evenly">
+                            <img id="previewImage" src="" alt="Ảnh hiện tại" width="80" height="100" style="object-fit: cover; margin-left: 10px;">
                         </div>
                         <div class="mb-3 d-flex justify-content-evenly">
                             <label for="tacGia" class="form-label w-15 text-start">Tác giả:</label>
@@ -42,22 +49,78 @@
                             <label for="soLuong" class="form-label w-15 text-start">Số lượng:</label>
                             <input type="number" class="form-control w-15" id="soLuong" name="so_luong">
                         </div>
+                        <div class="mb-3 d-flex justify-content-between">
+                            <button class="btn btn-primary w-20" type="submit">Thêm/Sửa sách</button>
+                        </div>
                     </div>
-                    <div class="mb-3 d-flex justify-content-between">
-                        <button class="btn btn-primary w-20" type="submit">Thêm/Sửa sách</button>
-                    </div>
+                    {{-- ở đầu form hoặc gần nút submit --}}
+                    @if ($errors->any())
+                        <div class="alert alert-danger mt-2">
+                            <ul>
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
                 </form>
+
+                <hr style="height: 2px; background-color: black; border: none;">
+
+                <form action="{{ route('sach.import') }}" method="POST" enctype="multipart/form-data" class="mb-4">
+                    @csrf
+                    <h4 class="mt-4 mb-4">Nhập số lượng lớn sách với file excel</h4>
+                    <input type="file" name="file" class="form-control w-50 d-inline-block" required>
+                    <button type="submit" class="btn btn-success">Nhập sách từ Excel</button>
+                </form>
+                <a href="{{ route('sach.excel_mau') }}?v={{ time() }}" class="btn btn-info mb-3">📥 Tải file Excel mẫu</a>
+
+                <hr style="height: 2px; background-color: black; border: none;">
+
+                <div class="container">
+                    <h4 class="mt-4 mb-4">📷 Upload ảnh sách hàng loạt</h4>
+
+                    <form action="{{ route('sach.uploadAnhNhieu') }}" method="POST" enctype="multipart/form-data">
+                        @csrf
+                        <input type="file" name="anh_sach[]" multiple accept="image/*" class="form-control mb-3" id="anhSachInput">
+
+                        {{-- Nút ghi đè nếu trùng --}}
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" name="overwrite" id="overwriteCheckbox">
+                            <label class="form-check-label" for="overwriteCheckbox">
+                                Tích vào đây để ghi đè nếu ảnh bị trùng tên
+                            </label>
+                        </div>
+
+                        <div class="row" id="previewAnh"></div>
+
+                        <button type="submit" class="btn btn-primary mt-3">Tải lên ảnh</button>
+                    </form>
+                </div>
+
+                @if (session('warning'))
+                    <div class="alert alert-warning mt-3">
+                        {{ session('warning') }}
+                    </div>
+                @endif
+
+                @if (session('success'))
+                    <div class="alert alert-success mt-3">
+                        {{ session('success') }}
+                    </div>
+                @endif
             </div>
+
             <div class="container form-container">
-                <form method="GET" action="{{ route('sach.search') }}" id="search-book-form" class="input-group w-15">
-                    <span class="input-group-text">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
-                            class="bi bi-search" viewBox="0 0 16 16">
-                            <path
-                                d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
-                        </svg>
-                    </span>
-                    <input type="text" name="search" placeholder="Tìm kiếm sách..." class="form-control">
+                <form method="GET" action="{{ route('sach.search') }}" id="search-book-form" class="d-flex align-items-center gap-2">
+                    <label for="search-type" class="form-label me-2">Tìm theo:</label>
+                    <select name="search_type" id="search-type" class="form-select" style="width: 150px;">
+                        <option value="ten_sach">Tên sách</option>
+                        <option value="ma_sach">Mã sách</option>
+                    </select>
+
+                    <input type="text" name="search" placeholder="Nhập từ khóa..." class="form-control" style="width: 300px;">
                     <button type="submit" class="btn btn-primary">Tìm kiếm</button>
                 </form>
                 <br>
@@ -67,6 +130,7 @@
                             <th scope="col">STT</th>
                             <th scope="col">Mã Sách</th>
                             <th scope="col">Tên Sách</th>
+                            <th scope="col">Ảnh</th>
                             <th scope="col">Tác Giả</th>
                             <th scope="col">NXB</th>
                             <th scope="col">Giá tiền</th>
@@ -81,6 +145,9 @@
                             <td>{{ $index + 1 }}</td>
                             <td>{{ $sach->ma_sach }}</td>
                             <td>{{ $sach->ten_sach }}</td>
+                            <td>
+                                <img src="{{ asset($sach->anh) }}" alt="Ảnh sách" width="80" height="100" style="object-fit: cover;">
+                            </td>
                             <td>{{ $sach->tac_gia }}</td>
                             <td>{{ $sach->nha_xuat_ban }}</td>
                             <td>{{ $sach->gia_tien }}đ</td>
@@ -108,12 +175,13 @@
     </div>
 
     <script>
-        function searchBooks(searchValue) {
+        function searchBooks(searchValue, searchType) {
             $.ajax({
                 url: '{{ route('sach.search') }}',
                 method: 'GET',
                 data: {
-                    search: searchValue
+                    search: searchValue,
+                    search_type: searchType
                 },
                 success: function(response) {
                     $('tbody').html(response);
@@ -129,7 +197,8 @@
                 event.preventDefault(); // Ngăn chặn hành động mặc định của form
 
                 let searchValue = $('input[name="search"]').val(); // Lấy giá trị từ input tìm kiếm
-                searchBooks(searchValue); // Gọi hàm tìm kiếm
+                let searchType = $('#search-type').val(); // Lấy giá trị từ dropdown
+                searchBooks(searchValue, searchType); // Gọi hàm tìm kiếm
             });
         });
 
@@ -142,6 +211,7 @@
                     $('#bookId').val(response.id);
                     $('#maSach').val(response.ma_sach);
                     $('#tenSach').val(response.ten_sach);
+                    $('#previewImage').attr('src', '/' + response.anh); // đảm bảo response.anh là đường dẫn tương đối đúng
                     $('#tacGia').val(response.tac_gia);
                     $('#nhaXuatBan').val(response.nha_xuat_ban);
                     $('#namXuatBan').val(response.nam_xuat_ban);
@@ -183,5 +253,24 @@
                 });
             }
         }
+
+        document.getElementById('anhSachInput').addEventListener('change', function(e) {
+            const preview = document.getElementById('previewAnh');
+            preview.innerHTML = '';
+
+            Array.from(e.target.files).forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                const col = document.createElement('div');
+                col.className = 'col-md-2 mb-3 text-center';
+                col.innerHTML = `
+                    <img src="${e.target.result}" class="img-thumbnail" style="height:120px; object-fit:cover;">
+                    <p class="mt-1 small">${file.name}</p>
+                `;
+                preview.appendChild(col);
+                };
+                reader.readAsDataURL(file);
+            });
+        });
     </script>
 @endsection

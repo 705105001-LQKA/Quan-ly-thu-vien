@@ -15,6 +15,7 @@ class Sach extends Model
     protected $fillable = [
         'ma_sach',
         'ten_sach',
+        'anh',
         'tac_gia',
         'nha_xuat_ban',
         'nam_xuat_ban',
@@ -35,5 +36,10 @@ class Sach extends Model
                 $model->id = Str::uuid()->toString();
             }
         });
+    }
+
+    public function boSach()
+    {
+        return $this->belongsTo(BoSach::class, 'bo_sach_id', 'id');
     }
 }

@@ -3,11 +3,13 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\KhoSachController;
 use App\Http\Controllers\SachController;
 use App\Http\Controllers\DocGiaController;
 use App\Http\Controllers\PhieuController;
 use App\Http\Controllers\ThongKeController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
 // use Illuminate\Support\Facades\View;
 
 /*
@@ -28,7 +30,7 @@ Route::get('/register', [AuthController::class, 'showRegisterForm'])->name('regi
 Route::post('/register', [AuthController::class, 'register']);
 
 // Đăng xuất
-Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 
 Route::get('/', function () {
     return view('welcome');
@@ -38,11 +40,14 @@ Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
-
 Route::middleware(['auth'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+Route::middleware(['auth', 'role:user'])->group(function () {
+    Route::get('/thong-ke', [ThongKeController::class, 'thongKe'])->name('thongKe');
 });
 
 Route::middleware(['auth', 'role:admin'])->group(function () {
@@ -52,13 +57,18 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/docgia/search', [DocGiaController::class, 'search'])->name('docgia.search');
     Route::get('/docgia/{id}', [DocGiaController::class, 'show'])->name('docgia.show');
     Route::put('/docgia/{id}', [DocGiaController::class, 'update'])->name('docgia.update');
+
+    Route::get('/kho-sach',[KhoSachController::class, 'khoSach'])->name('khoSach');
     
     Route::get('/quan-ly-kho-sach', [SachController::class, 'quanLyKhoSach'])->name('quanLyKhoSach');
+    Route::post('/sach/import', [SachController::class, 'import'])->name('sach.import');
+    Route::get('/sach/excel-mau', [SachController::class, 'downloadExcelMau'])->name('sach.excel_mau');
     Route::post('/them-sach', [SachController::class, 'store'])->name('sach.store');
     Route::delete('/sach/{id}', [SachController::class, 'destroy'])->name('sach.destroy');
     Route::get('/sach/search', [SachController::class, 'search'])->name('sach.search');
     Route::get('/sach/{id}', [SachController::class, 'show']);
     Route::put('/sach/{id}', [SachController::class, 'update']);
+    Route::post('/sach/upload-anh-nhieu', [SachController::class, 'uploadAnhNhieu'])->name('sach.uploadAnhNhieu');
     
     Route::get('/quan-ly-phieu', [PhieuController::class, 'quanLyPhieu'])->name('quanLyPhieu');
     Route::post('/tao-phieu', [PhieuController::class, 'store'])->name('phieu.store');

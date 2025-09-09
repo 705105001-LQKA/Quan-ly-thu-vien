@@ -13,7 +13,25 @@
                 <button class="btn btn-dark dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
                     Admin
                 </button>
+                <ul class="dropdown-menu dropdown-menu-dark">
+                    <li><a class="dropdown-item" href="#">Cài đặt tài khoản</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
+                            @csrf
+                        </form>
+                        <a class="dropdown-item" href="/login" id="logout-link">
+                            Đăng xuất
+                        </a>
+                    </li>                    
+                </ul>
             </div>
         </nav>
     </div>
 </header>
+{{-- <script>
+    document.getElementById('logout-link').addEventListener('click', function(event) {
+        event.preventDefault();
+        document.getElementById('logout-form').submit();
+    });
+</script> --}}

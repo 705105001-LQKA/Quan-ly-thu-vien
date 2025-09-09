@@ -29,7 +29,7 @@ class AuthController extends Controller
         ]);
 
         if (Auth::attempt($credentials)) {
-            return redirect()->intended('/dashboard')->with('success', 'Đăng nhập thành công');
+            return redirect()->intended('/index')->with('success', 'Đăng nhập thành công');
         }
 
         return back()->withErrors(['email' => 'Thông tin đăng nhập không chính xác'])->withInput();
@@ -61,9 +61,14 @@ class AuthController extends Controller
     }
 
     // Xử lý đăng xuất
-    public function logout()
+    public function logout(Request $request)
     {
         Auth::logout();
+
+        $request->session()->invalidate(); // Hủy session hiện tại
+        $request->session()->regenerateToken(); // Tạo CSRF token mới
+        session()->forget('url.intended'); 
+        
         return redirect('/login')->with('success', 'Bạn đã đăng xuất thành công.');
     }
 }

@@ -13,6 +13,9 @@
         </div>
     </a>
 
+    <a href="{{ route('khoSach') }}" class="text-white text-decoration-none">
+        <div class="list py-2 {{ request()->routeIs('khoSach') ? 'active' : '' }}">Kho Sách</div>
+    </a>
     <a href="{{ route('quanLyPhieu') }}" class="text-white text-decoration-none">
         <div class="list py-2 {{ request()->routeIs('quanLyPhieu') ? 'active' : '' }}">Phiếu mượn sách</div>
     </a>
